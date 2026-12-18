@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoatParadise Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .disc-spin { animation: spinDisc 5s linear infinite; }
+    .disc-paused { animation-play-state: paused; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center font-extrabold text-emerald-300">BP</div>
+        <div>
+          <h1 class="font-bold text-base leading-tight">BoatParadise Hub</h1>
+          <p class="text-[11px] text-slate-400">Servers • Modrinth • CurseForge • Social</p>
+        </div>
+      </div>
+
+      <nav id="main-nav" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+        <button data-tab="servers" class="nav-btn px-3 py-2 rounded-lg bg-emerald-600 text-white">Servers</button>
+        <button data-tab="posts" class="nav-btn px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Clips & Posts</button>
+        <button data-tab="friends" class="nav-btn px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Friends</button>
+        <button data-tab="messages" class="nav-btn px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Messages</button>
+        <button data-tab="arcade" class="nav-btn px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Arcade</button>
+        <button data-tab="modrinth" class="nav-btn px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Modrinth</button>
+        <button data-tab="curseforge" class="nav-btn px-3 py-2 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">CurseForge</button>
+        <button id="owner-tab-btn" data-tab="owner" class="nav-btn hidden px-3 py-2 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30">👑 Owner Panel</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div id="auth-controls" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+    <!-- Servers Tab -->
+    <section id="tab-servers" class="tab-panel space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold">Minecraft Servers</h2>
+          <p class="text-xs text-slate-400">Click any IP to copy. Owner Boat can add or remove servers.</p>
+        </div>
+        <div id="owner-server-form" class="hidden flex flex-wrap gap-2">
+          <input id="new-srv-name" type="text" placeholder="Server Name" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
+          <input id="new-srv-ip" type="text" placeholder="GoldenBoat.aternos.me" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
+          <input id="new-srv-version" type="text" placeholder="PaperMC 26.3" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm" />
+          <button id="add-srv-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Add Server</button>
+        </div>
+      </div>
+      <div id="servers-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Clips & Posts Tab -->
+    <section id="tab-posts" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-lg font-bold">Share a Clip or Screenshot</h2>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="post-text" type="text" placeholder="Write a caption..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="post-img" type="text" placeholder="Image URL (optional)" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <button id="create-post-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Post</button>
+        </div>
+      </div>
+      <div id="posts-feed" class="space-y-3"></div>
+    </section>
+
+    <!-- Friends Tab -->
+    <section id="tab-friends" class="tab-panel hidden space-y-4">
+      <h2 class="text-xl font-bold">Players & Friends</h2>
+      <p class="text-xs text-slate-400">Click any player's avatar or name to view their Discord-style profile card and Roblox-style User ID.</p>
+      <div id="friends-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Messages Tab -->
+    <section id="tab-messages" class="tab-panel hidden space-y-4">
+      <h2 class="text-xl font-bold">Group Chat</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div id="chat-log" class="h-72 overflow-y-auto space-y-2 pr-1"></div>
+        <div class="flex gap-2">
+          <input id="chat-input" type="text" placeholder="Message BoatParadise..." class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <button id="chat-send-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Arcade Tab -->
+    <section id="tab-arcade" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-xl font-bold">Tic-Tac-Toe Arcade</h2>
+        <div class="flex items-center gap-2">
+          <select id="ttt-diff" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm">
+            <option value="easy">Easy Bot</option>
+            <option value="medium">Medium Bot</option>
+            <option value="hard">Hard Bot</option>
+            <option value="extreme">Extreme Bot</option>
+          </select>
+          <button id="ttt-reset" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Reset</button>
+        </div>
+      </div>
+      <div class="max-w-sm mx-auto bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-center">
+        <p id="ttt-status" class="font-semibold text-emerald-300">Your turn (X)</p>
+        <div id="ttt-board" class="grid grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Modrinth Tab -->
+    <section id="tab-modrinth" class="tab-panel hidden space-y-4">
+      <h2 class="text-xl font-bold">Modrinth Hub</h2>
+      <div id="modrinth-filters" class="flex flex-wrap gap-2"></div>
+      <div id="modrinth-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- CurseForge Tab -->
+    <section id="tab-curseforge" class="tab-panel hidden space-y-4">
+      <h2 class="text-xl font-bold">CurseForge Hub</h2>
+      <div id="curseforge-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Owner Panel (Boat Only) -->
+    <section id="tab-owner" class="tab-panel hidden space-y-6">
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
+        <h2 class="text-xl font-bold text-amber-300">👑 Owner Panel — Boat</h2>
+        <p class="text-xs text-slate-300">Manage profile pictures (add & remove), NCS songs & custom disc art, player role tags, and accounts.</p>
+      </div>
+
+      <!-- Add & Remove Profile Pictures -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h3 class="font-bold text-lg">Profile Pictures Manager (Add & Remove)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="avatar-label-input" type="text" placeholder="Label (e.g. Skeppy)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="avatar-url-input" type="text" placeholder="Image URL or MC username" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <label class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-center cursor-pointer">
+            Upload File
+            <input id="avatar-file-input" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="add-avatar-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Add Avatar</button>
+        </div>
+        <div id="owner-avatars-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3"></div>
+      </div>
+
+      <!-- NCS Music Manager -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h3 class="font-bold text-lg">NCS Music & Disc Customizer</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="song-title-input" type="text" placeholder="Now Playing Title" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="song-url-input" type="text" placeholder="Audio .mp3 URL or ncs.io link" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="song-disc-input" type="text" placeholder="Custom Disc Image URL (optional)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <button id="add-song-btn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-semibold">Add Song</button>
+        </div>
+        <div id="owner-songs-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Accounts & Role Tags -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-lg">Accounts & Role Tags</h3>
+        <div id="owner-accounts-list" class="space-y-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Now Playing Toast -->
+  <div id="now-playing-toast" class="hidden fixed bottom-4 left-4 z-50 bg-slate-900/95 border border-emerald-500/40 rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 max-w-sm">
+    <div id="disc-icon" class="w-11 h-11 rounded-full bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-500 border-4 border-slate-950 flex items-center justify-center overflow-hidden disc-spin shrink-0">
+      <div class="w-3 h-3 rounded-full bg-slate-950"></div>
+    </div>
+    <div class="min-w-0">
+      <p class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Now Playing</p>
+      <p id="now-playing-title" class="text-sm font-semibold truncate">NCS</p>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="hidden fixed bottom-4 right-4 z-50 bg-slate-900 border border-slate-700 text-sm px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="auth-modal-title" class="text-lg font-bold">Log In</h3>
+        <button id="close-auth-modal" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="flex gap-2">
+        <button id="mode-login" class="flex-1 py-2 rounded-lg bg-emerald-600 text-sm font-semibold">Log In</button>
+        <button id="mode-signup" class="flex-1 py-2 rounded-lg bg-slate-800 text-sm font-semibold">Sign Up</button>
+      </div>
+      <input id="auth-username" type="text" placeholder="Username" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <input id="auth-password" type="password" placeholder="Password" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <input id="auth-bio" type="text" placeholder="Bio (Sign up)" class="hidden w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+      <div id="signup-avatar-picker" class="hidden space-y-2">
+        <p class="text-xs text-slate-400">Pick a profile picture:</p>
+        <div id="signup-avatars-grid" class="grid grid-cols-6 gap-2 max-h-36 overflow-y-auto"></div>
+      </div>
+      <button id="auth-submit-btn" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm">Continue</button>
+    </div>
+  </div>
+
+  <!-- Discord-Style Profile Modal -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md overflow-hidden">
+      <div class="h-24 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 relative">
+        <button id="close-profile-modal" class="absolute top-3 right-3 bg-black/50 hover:bg-black/70 text-white w-8 h-8 rounded-full">✕</button>
+      </div>
+      <div class="px-5 pb-5 -mt-10 space-y-3">
+        <img id="pm-avatar" src="" alt="Avatar" class="w-20 h-20 rounded-2xl border-4 border-slate-900 bg-slate-800 object-cover" />
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 id="pm-username" class="text-xl font-bold"></h3>
+            <span id="pm-id" class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono"></span>
+          </div>
+          <p id="pm-url" class="text-xs text-emerald-400 font-mono mt-0.5"></p>
+        </div>
+        <div id="pm-tags" class="flex flex-wrap gap-1.5"></div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">About Me</p>
+          <p id="pm-bio" class="text-sm text-slate-200"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bg-audio" loop></audio>
+
+  <script>
+    (function () {
+      const LS_ACCOUNTS = 'bp_accounts_v1';
+      const LS_SESSION = 'bp_session_v1';
+      const LS_AVATARS = 'bp_avatars_v1';
+      const LS_SONGS = 'bp_songs_v1';
+      const LS_SERVERS = 'bp_servers_v3';
+      const LS_POSTS = 'bp_posts_v1';
+      const LS_CHAT = 'bp_chat_v1';
+
+      const DEFAULT_AVATARS = [
+        { label: 'Technoblade', url: 'https://mc-heads.net/avatar/Technoblade/128' },
+        { label: 'Dream', url: 'https://mc-heads.net/avatar/Dream/128' },
+        { label: 'Philza', url: 'https://mc-heads.net/avatar/Ph1LzA/128' },
+        { label: 'TommyInnit', url: 'https://mc-heads.net/avatar/TommyInnit/128' },
+        { label: 'WilburSoot', url: 'https://mc-heads.net/avatar/WilburSoot/128' },
+        { label: 'GeorgeNotFound', url: 'https://mc-heads.net/avatar/GeorgeNotFound/128' },
+        { label: 'Sapnap', url: 'https://mc-heads.net/avatar/Sapnap/128' },
+        { label: 'DanTDM', url: 'https://mc-heads.net/avatar/DanTDM/128' },
+        { label: 'Stampy', url: 'https://mc-heads.net/avatar/stampylonghead/128' },
+        { label: 'Grian', url: 'https://mc-heads.net/avatar/Grian/128' },
+        { label: 'MumboJumbo', url: 'https://mc-heads.net/avatar/MumboJumbo/128' },
+        { label: 'Steve', url: 'https://mc-heads.net/avatar/Steve/128' },
+        { label: 'Alex', url: 'https://mc-heads.net/avatar/Alex/128' }
+      ];
+
+      const DEFAULT_NCS_SONGS = [
+        { title: 'NCS — On & On (Cartoon)', url: 'https://ncs.io/OnAndOn', discImg: '' },
+        { title: 'NCS — Fade (Alan Walker)', url: 'https://ncs.io/Fade', discImg: '' },
+        { title: 'NCS — Spectre (Alan Walker)', url: 'https://ncs.io/Spectre', discImg: '' },
+        { title: 'NCS — Invincible (DEAF KEV)', url: 'https://ncs.io/Invincible', discImg: '' },
+        { title: 'NCS — Nekozilla (Different Heaven)', url: 'https://ncs.io/Nekozilla', discImg: '' }
+      ];
+
+      const MODRINTH_FILTERS = ['Adventure', 'Cursed', 'Decoration', 'Equipment', 'Food', 'Library', 'Magic', 'Mobs', 'Optimization', 'Storage', 'Technology', 'World Gen', 'Fun', 'Cool'];
+
+      const MODRINTH_ITEMS = [
+        { name: 'Sodium', tag: 'Optimization', ver: '1.21.4+', desc: 'Modern rendering engine for Fabric.' },
+        { name: 'Iris Shaders', tag: 'Cool', ver: '1.21.4+', desc: 'Shader pack loader compatible with Sodium.' },
+        { name: 'Create', tag: 'Technology', ver: '1.20.1+', desc: 'Kinetic engineering, gears, and contraptions.' },
+        { name: 'Cursed Walking', tag: 'Cursed', ver: '1.20.1+', desc: 'Chaotic zombie survival mechanics.' },
+        { name: 'Farmer’s Delight', tag: 'Food', ver: '1.20.1+', desc: 'Expanded cooking and kitchen blocks.' },
+        { name: 'Terralith', tag: 'World Gen', ver: '1.21+', desc: 'Over 95 custom biomes using vanilla blocks.' }
+      ];
+
+      const CURSEFORGE_ITEMS = [
+        { name: 'Just Enough Items (JEI)', type: 'Mod', desc: 'View recipes and items in-game.' },
+        { name: 'All the Mods 10', type: 'Modpack', desc: 'Massive kitchen-sink progression pack.' },
+        { name: 'Complementary Shaders', type: 'Shader', desc: 'Crisp lighting and reflections.' },
+        { name: 'Applied Energistics 2', type: 'Mod', desc: 'Digital storage and automation.' }
+      ];
+
+      const escapeHTML = (str) => String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+      function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      }
+
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, val) {
+        localStorage.setItem(key, JSON.stringify(val));
+      }
+
+      function getAvatars() {
+        const saved = readJSON(LS_AVATARS, null);
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_AVATARS.slice();
+      }
+
+      function getSongs() {
+        const saved = readJSON(LS_SONGS, null);
+        return Array.isArray(saved) && saved.length ? saved : DEFAULT_NCS_SONGS.slice();
+      }
+
+      function getAccounts() {
+        const accounts = readJSON(LS_ACCOUNTS, []);
+        if (!accounts.some((a) => a.username.toLowerCase() === 'boat')) {
+          accounts.unshift({
+            id: 1,
+            username: 'Boat',
+            password: 'owner',
+            bio: 'Owner of BoatParadise Hub.',
+            avatar: DEFAULT_AVATARS[0].url,
+            tags: ['OWNER']
+          });
+          writeJSON(LS_ACCOUNTS, accounts);
+        }
+        return accounts;
+      }
+
+      function getCurrentUser() {
+        const sessionUser = localStorage.getItem(LS_SESSION);
+        if (!sessionUser) return null;
+        return getAccounts().find((a) => a.username.toLowerCase() === sessionUser.toLowerCase()) || null;
+      }
+
+      function isOwner(user) {
+        return !!(user && user.username.toLowerCase() === 'boat');
+      }
+
+      let selectedSignupAvatar = DEFAULT_AVATARS[0].url;
+      let authMode = 'login';
+      let activeModrinthTag = 'All';
+      let musicEnabled = false;
+      let currentSongIdx = 0;
+
+      // Tabs
+      function switchTab(tab) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        const panel = document.getElementById('tab-' + tab);
+        if (panel) panel.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-btn').forEach((b) => {
+          const active = b.dataset.tab === tab;
+          b.classList.toggle('bg-emerald-600', active && tab !== 'owner');
+          b.classList.toggle('text-white', active && tab !== 'owner');
+          b.classList.toggle('bg-slate-800', !active && tab !== 'owner');
+        });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Auth & Header
+      function renderHeader() {
+        const user = getCurrentUser();
+        const ownerBtn = document.getElementById('owner-tab-btn');
+        const srvForm = document.getElementById('owner-server-form');
+        const authBox = document.getElementById('auth-controls');
+
+        ownerBtn.classList.toggle('hidden', !isOwner(user));
+        srvForm.classList.toggle('hidden', !isOwner(user));
+
+        if (!user) {
+          authBox.innerHTML = `<button id="open-auth-btn" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Log In / Sign Up</button>`;
+          document.getElementById('open-auth-btn').onclick = () => openAuthModal('login');
+        } else {
+          authBox.innerHTML = `
+            <button id="my-profile-btn" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold">
+              <img src="${escapeHTML(user.avatar)}" class="w-6 h-6 rounded-md object-cover" onerror="this.src='${DEFAULT_AVATARS[0].url}'" />
+              <span>${escapeHTML(user.username)}</span>
+            </button>
+            <button id="logout-btn" class="px-3 py-2 rounded-lg bg-rose-600/20 text-rose-300 border border-rose-500/40 hover:bg-rose-600/30 text-xs font-semibold">Log Out</button>
+          `;
+          document.getElementById('my-profile-btn').onclick = () => openProfileModal(user.username);
+          document.getElementById('logout-btn').onclick = () => {
+            localStorage.removeItem(LS_SESSION);
+            renderHeader();
+            renderOwnerPanel();
+            showToast('Logged out.');
+          };
+        }
+      }
+
+      function openAuthModal(mode) {
+        authMode = mode;
+        const modal = document.getElementById('auth-modal');
+        modal.classList.remove('hidden');
+        document.getElementById('auth-modal-title').textContent = mode === 'login' ? 'Log In' : 'Sign Up';
+        document.getElementById('auth-bio').classList.toggle('hidden', mode !== 'signup');
+        document.getElementById('signup-avatar-picker').classList.toggle('hidden', mode !== 'signup');
+        document.getElementById('mode-login').className = `flex-1 py-2 rounded-lg text-sm font-semibold ${mode === 'login' ? 'bg-emerald-600' : 'bg-slate-800'}`;
+        document.getElementById('mode-signup').className = `flex-1 py-2 rounded-lg text-sm font-semibold ${mode === 'signup' ? 'bg-emerald-600' : 'bg-slate-800'}`;
+
+        const grid = document.getElementById('signup-avatars-grid');
+        grid.innerHTML = getAvatars().map((av) => `
+          <button type="button" data-url="${escapeHTML(av.url)}" class="av-pick rounded-lg overflow-hidden border-2 ${selectedSignupAvatar === av.url ? 'border-emerald-400' : 'border-transparent'}">
+            <img src="${escapeHTML(av.url)}" title="${escapeHTML(av.label)}" class="w-full aspect-square object-cover" />
+          </button>
+        `).join('');
+        grid.querySelectorAll('.av-pick').forEach((btn) => {
+          btn.onclick = () => {
+            selectedSignupAvatar = btn.dataset.url;
+            openAuthModal('signup');
+          };
+        });
+      }
+
+      document.getElementById('close-auth-modal').onclick = () => document.getElementById('auth-modal').classList.add('hidden');
+      document.getElementById('mode-login').onclick = () => openAuthModal('login');
+      document.getElementById('mode-signup').onclick = () => openAuthModal('signup');
+
+      document.getElementById('auth-submit-btn').onclick = () => {
+        const username = document.getElementById('auth-username').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const bio = document.getElementById('auth-bio').value.trim() || 'Playing on BoatParadise.';
+        if (!username || !password) return showToast('Enter username and password.');
+
+        const accounts = getAccounts();
+        const existing = accounts.find((a) => a.username.toLowerCase() === username.toLowerCase());
+
+        if (authMode === 'login') {
+          if (!existing || existing.password !== password) return showToast('Invalid credentials.');
+          localStorage.setItem(LS_SESSION, existing.username);
+        } else {
+          if (existing) return showToast('Username already taken.');
+          const maxId = accounts.reduce((m, a) => Math.max(m, Number(a.id) || 0), 0);
+          const newAcc = {
+            id: maxId + 1,
+            username,
+            password,
+            bio,
+            avatar: selectedSignupAvatar || DEFAULT_AVATARS[0].url,
+            tags: []
+          };
+          accounts.push(newAcc);
+          writeJSON(LS_ACCOUNTS, accounts);
+          localStorage.setItem(LS_SESSION, newAcc.username);
+        }
+
+        document.getElementById('auth-modal').classList.add('hidden');
+        renderHeader();
+        renderFriends();
+        renderOwnerPanel();
+        showToast('Welcome, ' + username + '!');
+      };
+
+      // Discord-style Profile Modal (Roblox-style User ID starting at 1)
+      window.openProfileModal = function (username) {
+        const user = getAccounts().find((a) => a.username.toLowerCase() === String(username).toLowerCase());
+        if (!user) return;
+        document.getElementById('pm-avatar').src = user.avatar || DEFAULT_AVATARS[0].url;
+        document.getElementById('pm-username').textContent = user.username;
+        document.getElementById('pm-id').textContent = 'ID #' + user.id;
+        document.getElementById('pm-url').textContent = `boatparadise.hub/users/${user.id}/profile`;
+        document.getElementById('pm-bio').textContent = user.bio || 'No bio set.';
+        const tags = Array.isArray(user.tags) ? user.tags : [];
+        document.getElementById('pm-tags').innerHTML = tags.map((t) => `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">${escapeHTML(t)}</span>`).join('');
+        document.getElementById('profile-modal').classList.remove('hidden');
+      };
+      document.getElementById('close-profile-modal').onclick = () => document.getElementById('profile-modal').classList.add('hidden');
+
+      // Servers
+      function getServers() {
+        const saved = readJSON(LS_SERVERS, null);
+        return Array.isArray(saved) ? saved : [
+          { name: 'DiamondBoat', ip: 'DiamondBoat.aternos.me', version: 'PaperMC 26.3' },
+          { name: 'GoldenBoat', ip: 'GoldenBoat.aternos.me', version: 'PaperMC 26.3' },
+          { name: 'TargetBoat', ip: 'TargetBoat.aternos.me', version: 'PaperMC 26.4.1' },
+          { name: 'GamingVool', ip: 'GamingVool.aternos.me', version: 'PaperMC 26.3' },
+          { name: 'BoatFreedom', ip: 'BoatFreedom.aternos.me', version: 'PaperMC 26.1.2' }
+        ];
+      }
+
+      function renderServers() {
+        const user = getCurrentUser();
+        const servers = getServers();
+        document.getElementById('servers-grid').innerHTML = servers.map((s, i) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold truncate">${escapeHTML(s.name)}</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${escapeHTML(s.version || 'PaperMC')}</span>
+              </div>
+              <button onclick="copyIp('${escapeHTML(s.ip)}')" class="text-xs font-mono text-emerald-400 hover:underline truncate block">${escapeHTML(s.ip)}</button>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="copyIp('${escapeHTML(s.ip)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold">Copy</button>
+              ${isOwner(user) ? `<button onclick="deleteServer(${i})" class="px-2.5 py-1.5 rounded-lg bg-rose-600/20 text-rose-300 text-xs font-semibold">Delete</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('add-srv-btn').onclick = () => {
+        if (!isOwner(getCurrentUser())) return;
+        const name = document.getElementById('new-srv-name').value.trim();
+        const ip = document.getElementById('new-srv-ip').value.trim();
+        const version = document.getElementById('new-srv-version').value.trim() || 'PaperMC';
+        if (!name || !ip) return showToast('Enter server name and IP.');
+        const servers = getServers();
+        servers.push({ name, ip, version });
+        writeJSON(LS_SERVERS, servers);
+        document.getElementById('new-srv-name').value = '';
+        document.getElementById('new-srv-ip').value = '';
+        document.getElementById('new-srv-version').value = '';
+        renderServers();
+        showToast('Added server: ' + name);
+      };
+
+      window.copyIp = (ip) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ip).catch(() => {});
+        }
+        showToast('Copied IP: ' + ip);
+      };
+
+      window.deleteServer = (idx) => {
+        if (!isOwner(getCurrentUser())) return;
+        const servers = getServers();
+        servers.splice(idx, 1);
+        writeJSON(LS_SERVERS, servers);
+        renderServers();
+        showToast('Deleted server.');
+      };
+
+      // Posts
+      function getPosts() {
+        const saved = readJSON(LS_POSTS, null);
+        return Array.isArray(saved) ? saved : [
+          { author: 'Boat', text: 'Welcome to BoatParadise Hub! Check out the servers.', img: '', time: 'Just now' }
+        ];
+      }
+
+      function renderPosts() {
+        const el = document.getElementById('posts-feed');
+        if (!el) return;
+        el.innerHTML = getPosts().map((p) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <button onclick="openProfileModal('${escapeHTML(p.author)}')" class="font-bold text-sm text-emerald-300 hover:underline">${escapeHTML(p.author)}</button>
+              <span class="text-xs text-slate-500">${escapeHTML(p.time || '')}</span>
+            </div>
+            <p class="text-sm text-slate-200">${escapeHTML(p.text)}</p>
+            ${p.img ? `<img src="${escapeHTML(p.img)}" alt="Post" class="rounded-xl max-h-80 object-cover border border-slate-800" />` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('create-post-btn').onclick = () => {
+        const user = getCurrentUser();
+        if (!user) return showToast('Log in first to post.');
+        const text = document.getElementById('post-text').value.trim();
+        const img = document.getElementById('post-img').value.trim();
+        if (!text && !img) return showToast('Enter a caption or image URL.');
+        const posts = getPosts();
+        posts.unshift({ author: user.username, text, img, time: 'Now' });
+        writeJSON(LS_POSTS, posts);
+        document.getElementById('post-text').value = '';
+        document.getElementById('post-img').value = '';
+        renderPosts();
+        showToast('Posted!');
+      };
+
+      // Friends
+      function renderFriends() {
+        const el = document.getElementById('friends-grid');
+        if (!el) return;
+        el.innerHTML = getAccounts().map((a) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-3">
+            <img src="${escapeHTML(a.avatar || DEFAULT_AVATARS[0].url)}" class="w-12 h-12 rounded-xl object-cover cursor-pointer" onclick="openProfileModal('${escapeHTML(a.username)}')" onerror="this.src='${DEFAULT_AVATARS[0].url}'" />
+            <div class="min-w-0">
+              <button onclick="openProfileModal('${escapeHTML(a.username)}')" class="font-bold text-sm hover:underline block truncate">${escapeHTML(a.username)}</button>
+              <p class="text-xs text-slate-400 font-mono">ID #${a.id}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Chat
+      function getChat() {
+        const saved = readJSON(LS_CHAT, null);
+        return Array.isArray(saved) ? saved : [
+          { author: 'Boat', text: 'GGs everyone, server IPs are updated.' }
+        ];
+      }
+
+      function renderChat() {
+        const el = document.getElementById('chat-log');
+        if (!el) return;
+        el.innerHTML = getChat().map((m) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm">
+            <button onclick="openProfileModal('${escapeHTML(m.author)}')" class="font-bold text-emerald-300 hover:underline mr-1.5">${escapeHTML(m.author)}:</button>
+            <span class="text-slate-200">${escapeHTML(m.text)}</span>
+          </div>
+        `).join('');
+        el.scrollTop = el.scrollHeight;
+      }
+
+      document.getElementById('chat-send-btn').onclick = () => {
+        const user = getCurrentUser();
+        if (!user) return showToast('Log in first to chat.');
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        const chat = getChat();
+        chat.push({ author: user.username, text });
+        writeJSON(LS_CHAT, chat);
+        input.value = '';
+        renderChat();
+      };
+
+      // Tic-Tac-Toe
+      let board = Array(9).fill('');
+      let gameOver = false;
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      function checkWin(b) {
+        for (const [a,c,d] of wins) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        return b.every(Boolean) ? 'draw' : null;
+      }
+      function renderTTT() {
+        const el = document.getElementById('ttt-board');
+        el.innerHTML = board.map((v, i) => `<button data-i="${i}" class="h-20 rounded-xl bg-slate-950 border border-slate-700 text-2xl font-extrabold">${v}</button>`).join('');
+        el.querySelectorAll('button').forEach((btn) => {
+          btn.onclick = () => {
+            const i = Number(btn.dataset.i);
+            if (gameOver || board[i]) return;
+            board[i] = 'X';
+            let res = checkWin(board);
+            if (!res) {
+              const empty = board.map((v, idx) => v ? null : idx).filter((v) => v !== null);
+              const pick = empty[Math.floor(Math.random() * empty.length)];
+              if (pick !== undefined) board[pick] = 'O';
+              res = checkWin(board);
+            }
+            renderTTT();
+            if (res) {
+              gameOver = true;
+              document.getElementById('ttt-status').textContent = res === 'draw' ? 'Draw!' : res + ' wins!';
+            }
+          };
+        });
+      }
+      document.getElementById('ttt-reset').onclick = () => {
+        board = Array(9).fill('');
+        gameOver = false;
+        document.getElementById('ttt-status').textContent = 'Your turn (X)';
+        renderTTT();
+      };
+
+      // Modrinth & CurseForge
+      function renderModrinth() {
+        const filterBox = document.getElementById('modrinth-filters');
+        filterBox.innerHTML = ['All', ...MODRINTH_FILTERS].map((tag) => `
+          <button data-tag="${tag}" class="mf-btn px-3 py-1.5 rounded-lg text-xs font-semibold ${activeModrinthTag === tag ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-slate-300 border border-slate-800'}">${tag}</button>
+        `).join('');
+        filterBox.querySelectorAll('.mf-btn').forEach((b) => {
+          b.onclick = () => { activeModrinthTag = b.dataset.tag; renderModrinth(); };
+        });
+
+        const list = activeModrinthTag === 'All' ? MODRINTH_ITEMS : MODRINTH_ITEMS.filter((m) => m.tag === activeModrinthTag);
+        document.getElementById('modrinth-grid').innerHTML = list.map((m) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold">${m.name}</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">${m.tag}</span>
+            </div>
+            <p class="text-xs text-slate-400">${m.desc}</p>
+            <p class="text-[11px] text-slate-500">MC ${m.ver}</p>
+          </div>
+        `).join('');
+      }
+
+      function renderCurseForge() {
+        document.getElementById('curseforge-grid').innerHTML = CURSEFORGE_ITEMS.map((c) => `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold">${c.name}</h3>
+              <span class="text-xs px-2 py-0.5 rounded bg-orange-500/20 text-orange-300">${c.type}</span>
+            </div>
+            <p class="text-xs text-slate-400">${c.desc}</p>
+          </div>
+        `).join('');
+      }
+
+      // Music (NCS)
+      window.playSong = function (idx) {
+        const songs = getSongs();
+        const song = songs[idx];
+        if (!song) return;
+        currentSongIdx = idx;
+        musicEnabled = true;
+
+        const audio = document.getElementById('bg-audio');
+        const isDirect = /\.(mp3|ogg|wav|m4a)(\?.*)?$/i.test(song.url || '');
+        if (isDirect) {
+          audio.src = song.url;
+          audio.play().catch(() => showToast('Could not stream audio URL.'));
+        } else {
+          audio.pause();
+          audio.removeAttribute('src');
+        }
+
+        const disc = document.getElementById('disc-icon');
+        disc.innerHTML = song.discImg
+          ? `<img src="${escapeHTML(song.discImg)}" class="w-full h-full object-cover" />`
+          : `<div class="w-3 h-3 rounded-full bg-slate-950"></div>`;
+        disc.classList.remove('disc-paused');
+        document.getElementById('now-playing-title').textContent = song.title;
+        document.getElementById('now-playing-toast').classList.remove('hidden');
+      };
+
+      // Owner Panel (Add & Remove Avatars, Songs, Tags)
+      function renderOwnerPanel() {
+        const user = getCurrentUser();
+        if (!isOwner(user)) return;
+
+        // Avatars (Add & Remove)
+        const avatars = getAvatars();
+        document.getElementById('owner-avatars-grid').innerHTML = avatars.map((av, i) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2 flex flex-col items-center gap-1.5">
+            <img src="${escapeHTML(av.url)}" class="w-14 h-14 rounded-lg object-cover" onerror="this.src='${DEFAULT_AVATARS[0].url}'" />
+            <span class="text-[11px] font-semibold truncate w-full text-center">${escapeHTML(av.label)}</span>
+            <button onclick="removeOwnerAvatar(${i})" class="text-[11px] px-2 py-0.5 rounded bg-rose-600/20 text-rose-300 hover:bg-rose-600/30">Remove</button>
+          </div>
+        `).join('');
+
+        // Songs
+        const songs = getSongs();
+        document.getElementById('owner-songs-list').innerHTML = songs.map((s, i) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-sm font-semibold truncate">${escapeHTML(s.title)}</p>
+              <p class="text-xs text-slate-500 truncate">${escapeHTML(s.url)}</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="playSong(${i})" class="px-2.5 py-1 rounded bg-emerald-600 text-xs font-semibold">Play</button>
+              <button onclick="removeOwnerSong(${i})" class="px-2.5 py-1 rounded bg-rose-600/20 text-rose-300 text-xs font-semibold">Remove</button>
+            </div>
+          </div>
+        `).join('');
+
+        // Accounts & Tags
+        const accounts = getAccounts();
+        document.getElementById('owner-accounts-list').innerHTML = accounts.map((a, i) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono text-slate-400">#${a.id}</span>
+              <span class="font-bold text-sm">${escapeHTML(a.username)}</span>
+              <span class="text-xs text-emerald-400">${(a.tags || []).join(', ')}</span>
+            </div>
+            <div class="flex gap-1.5">
+              <button onclick="toggleUserTag(${i}, 'Admin')" class="px-2 py-1 rounded bg-slate-800 text-xs">Admin</button>
+              <button onclick="toggleUserTag(${i}, 'Mod')" class="px-2 py-1 rounded bg-slate-800 text-xs">Mod</button>
+              <button onclick="toggleUserTag(${i}, 'VIP')" class="px-2 py-1 rounded bg-slate-800 text-xs">VIP</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.removeOwnerAvatar = (idx) => {
+        if (!isOwner(getCurrentUser())) return;
+        const avatars = getAvatars();
+        if (avatars.length <= 1) return showToast('Keep at least one avatar.');
+        avatars.splice(idx, 1);
+        writeJSON(LS_AVATARS, avatars);
+        renderOwnerPanel();
+        showToast('Removed avatar.');
+      };
+
+      document.getElementById('add-avatar-btn').onclick = () => {
+        if (!isOwner(getCurrentUser())) return;
+        const label = document.getElementById('avatar-label-input').value.trim();
+        let url = document.getElementById('avatar-url-input').value.trim();
+        if (!label) return showToast('Enter an avatar label.');
+        if (!url) url = `https://mc-heads.net/avatar/${encodeURIComponent(label)}/128`;
+        const avatars = getAvatars();
+        avatars.push({ label, url });
+        writeJSON(LS_AVATARS, avatars);
+        document.getElementById('avatar-label-input').value = '';
+        document.getElementById('avatar-url-input').value = '';
+        renderOwnerPanel();
+        showToast('Added avatar: ' + label);
+      };
+
+      document.getElementById('avatar-file-input').onchange = (e) => {
+        if (!isOwner(getCurrentUser())) return;
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const label = document.getElementById('avatar-label-input').value.trim() || file.name.replace(/\.[^.]+$/, '');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const avatars = getAvatars();
+          avatars.push({ label, url: String(reader.result) });
+          writeJSON(LS_AVATARS, avatars);
+          renderOwnerPanel();
+          showToast('Uploaded avatar: ' + label);
+        };
+        reader.readAsDataURL(file);
+      };
+
+      document.getElementById('add-song-btn').onclick = () => {
+        if (!isOwner(getCurrentUser())) return;
+        const title = document.getElementById('song-title-input').value.trim();
+        const url = document.getElementById('song-url-input').value.trim();
+        const discImg = document.getElementById('song-disc-input').value.trim();
+        if (!title) return showToast('Enter a song title.');
+        const songs = getSongs();
+        songs.push({ title, url, discImg });
+        writeJSON(LS_SONGS, songs);
+        document.getElementById('song-title-input').value = '';
+        document.getElementById('song-url-input').value = '';
+        document.getElementById('song-disc-input').value = '';
+        renderOwnerPanel();
+        showToast('Added song: ' + title);
+      };
+
+      window.removeOwnerSong = (idx) => {
+        if (!isOwner(getCurrentUser())) return;
+        const songs = getSongs();
+        songs.splice(idx, 1);
+        writeJSON(LS_SONGS, songs);
+        renderOwnerPanel();
+      };
+
+      window.toggleUserTag = (idx, tag) => {
+        if (!isOwner(getCurrentUser())) return;
+        const accounts = getAccounts();
+        const acc = accounts[idx];
+        if (!acc) return;
+        acc.tags = Array.isArray(acc.tags) ? acc.tags : [];
+        if (acc.tags.includes(tag)) acc.tags = acc.tags.filter((t) => t !== tag);
+        else acc.tags.push(tag);
+        writeJSON(LS_ACCOUNTS, accounts);
+        renderOwnerPanel();
+      };
+
+      // Boot
+      renderHeader();
+      renderServers();
+      renderPosts();
+      renderFriends();
+      renderChat();
+      renderTTT();
+      renderModrinth();
+      renderCurseForge();
+      renderOwnerPanel();
+    })();
+  </script>
+</body>
+</html>
