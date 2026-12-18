@@ -169,6 +169,16 @@
         <h3 class="font-bold text-lg">Accounts & Role Tags</h3>
         <div id="owner-accounts-list" class="space-y-2"></div>
       </div>
+
+      <!-- Change Owner Password -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-lg">Change Owner Password</h3>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="owner-current-pass" type="password" placeholder="Current password" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <input id="owner-new-pass" type="password" placeholder="New password" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm" />
+          <button id="change-owner-pass-btn" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold">Update Password</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -851,6 +861,26 @@
         else acc.tags.push(tag);
         writeJSON(LS_ACCOUNTS, accounts);
         renderOwnerPanel();
+      };
+
+      document.getElementById('change-owner-pass-btn').onclick = () => {
+        const currentUser = getCurrentUser();
+        if (!isOwner(currentUser)) return showToast('Owner only.');
+
+        const currentPass = document.getElementById('owner-current-pass').value;
+        const newPass = document.getElementById('owner-new-pass').value;
+        if (!currentPass || !newPass) return showToast('Enter current and new password.');
+
+        const accounts = getAccounts();
+        const ownerIdx = accounts.findIndex((a) => a.username.toLowerCase() === 'boat');
+        if (ownerIdx === -1) return showToast('Owner account not found.');
+        if (accounts[ownerIdx].password !== currentPass) return showToast('Current password is wrong.');
+
+        accounts[ownerIdx].password = newPass;
+        writeJSON(LS_ACCOUNTS, accounts);
+        document.getElementById('owner-current-pass').value = '';
+        document.getElementById('owner-new-pass').value = '';
+        showToast('Owner password updated!');
       };
 
       // Boot
